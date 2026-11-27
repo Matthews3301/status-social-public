@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.status-social/status-social",
+  "title": "Status Social",
+  "description": "Turn a plan into a shareable event invite link from chat, check RSVPs and edit details.",
+  "version": "1.0.1",
+  "websiteUrl": "https://status-social.com/for-agents",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://status-social.com/mcp"
+    }
+  ]
+}

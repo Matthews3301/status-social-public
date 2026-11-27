@@ -1,0 +1,19 @@
+{
+  "name": "status-social",
+  "owner": {
+    "name": "Status Social",
+    "url": "https://status-social.com"
+  },
+  "metadata": {
+    "description": "Status Social (status-social.com) for Claude Code: the remote MCP server and the status-social-plans skill."
+  },
+  "plugins": [
+    {
+      "name": "status-social",
+      "source": "./",
+      "description": "Turn a plan into a shareable event invite link from chat, check who is coming, and edit the details.",
+      "homepage": "https://status-social.com/for-agents",
+      "category": "productivity"
+    }
+  ]
+}
