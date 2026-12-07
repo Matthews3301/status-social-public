@@ -1,14 +1,22 @@
 # Status Social for AI agents
 
-[Status Social](https://status-social.com) turns a plan into a shareable event invite link for a dinner, birthday, trip, night out or society social. Guests RSVP from the link in their browser, with no app or sign-up. The host can add a date poll, split costs and share photos on the same page.
+[Status Social](https://status-social.com) plans social events in one shareable link: invite guests by link or phone, collect RSVPs, vote on date polls, build trip itineraries, split shared expenses and exchange photos. Guests RSVP from the link in their browser, with no app download.
 
 This repository holds the **client files** for connecting an agent to Status Social: the MCP server manifest, a Claude Code plugin, a Cursor plugin and the `status-social-plans` skill. The Status Social service is hosted at status-social.com, and its source is not in this repository.
 
 ## MCP endpoint
 
-`https://status-social.com/mcp`: Streamable HTTP, no authentication, no account or API key. Registry name: `com.status-social/status-social` ([`server.json`](./server.json)).
+`https://status-social.com/mcp`: Streamable HTTP, protocol 2026-07-28 or the 2025 revisions. Registry name: `com.status-social/status-social` ([`server.json`](./server.json)).
+
+**Auth: OAuth 2.1 with PKCE.** There is no API key. The user signs in once with their phone number, and the client gets a scoped access token (scope `events`). Clients find the sign-in flow through [`/.well-known/oauth-protected-resource`](https://status-social.com/.well-known/oauth-protected-resource), [`/.well-known/oauth-authorization-server`](https://status-social.com/.well-known/oauth-authorization-server) and Dynamic Client Registration at `/oauth/register`. Claude, ChatGPT and Cursor connect with no extra setup. `tools/list` works without signing in; calling an event tool needs the token. `status_contact_support` also works signed out.
+
+The same tools are available as JSON POST requests to `https://status-social.com/api/agent/{tool}` with the same Bearer token ([OpenAPI](https://status-social.com/openapi.json)).
 
 ## Connect
+
+### Claude
+
+Add Status Social from the [Claude Directory](https://claude.ai/plugins/id/plugin_01FvmY1nSQiYonULyjxWhLm3), or add a custom connector with the URL `https://status-social.com/mcp` and sign in with your phone number.
 
 ### Claude Code
 
@@ -19,19 +27,19 @@ As a plugin, with the MCP server and the skill:
 /plugin install status-social@status-social
 ```
 
-Or just the server:
+Or just the server. Claude Code handles the sign-in:
 
 ```bash
 claude mcp add --transport http status-social https://status-social.com/mcp
 ```
 
-### Claude.ai and ChatGPT
+### ChatGPT
 
-Add a custom connector with the URL `https://status-social.com/mcp`. No authentication is needed.
+Add a custom MCP connector with the URL `https://status-social.com/mcp` and sign in with your phone number.
 
 ### Cursor
 
-Install from the Cursor Marketplace, or add this to `~/.cursor/mcp.json`:
+Install from the Cursor Marketplace, or add this to `~/.cursor/mcp.json`. Cursor handles the sign-in:
 
 ```json
 {
@@ -41,37 +49,39 @@ Install from the Cursor Marketplace, or add this to `~/.cursor/mcp.json`:
 
 ### Anything else
 
-Any MCP client that speaks Streamable HTTP can use the URL above. The HTTP API is described at https://status-social.com/openapi.json.
+Any MCP client that speaks Streamable HTTP and OAuth 2.1 with PKCE can use the URL above.
 
 ## Tools
 
-| Tool                  | Does                                                                                                                                                                    |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status_create_event` | Create a draft invite from whatever is known. Only `title` is required. Returns a private `claimUrl`, a guest `inviteUrl`, an `eventUrl`, an `eventId` and an `editKey` |
-| `status_get_event`    | Read an invite and each guest's RSVP. Read-only. Needs `eventId` and `editKey`                                                                                          |
-| `status_update_event` | Change the title, details, place, date, time or theme. Needs `eventId` and `editKey`. The invite link stays the same                                                    |
+Eleven tools. All but `status_contact_support` need the signed-in user. Tools whose `action` argument is listed take one of those values.
 
-The earlier names `create_event`, `get_event` and `update_event` still work. The live list is always what `tools/list` returns.
+| Tool | Does |
+| --- | --- |
+| `status_list_events` | List the active events the user hosts or has joined, with their RSVP and guest counts. Read-only |
+| `status_get_event` | Read one event: guests and RSVPs, date poll, itinerary, expenses and settlements, recent comments, photos and files. Needs `eventId`. Read-only |
+| `status_create_event` | Create a live event owned by the user. Only `title` is required. Takes a fixed `date` (and `endDate`), or `dateOptions` for a date poll, plus `location`, `details`, `info`, `theme`, `allowPlusOnes`, `privateInvites` and phone `invites`. Returns `eventId`, a guest `inviteUrl` and an `eventUrl` |
+| `status_update_event` | As host, change the title, details, place, date, time, theme (or a generated custom theme), plus-ones and private invites, or soft-delete the event with `delete: true` |
+| `status_manage_guests` | `action`: `invite` (by phone), `invite_contact`, `list_contacts`, `join`, `rsvp` (`confirmed`, `maybe` or `pass`), `remove`, `leave` |
+| `status_manage_dates` | `action`: `add_option`, `remove_option`, `vote`, `unvote`, `choose` (host locks the date), `unchoose` |
+| `status_manage_plan` | `action`: `list`, `add`, `update`, `archive` an itinerary item (place, activity, stay, travel, food or other) |
+| `status_manage_expenses` | `action`: `add`, `remove`, `mark_paid`, `revert_paid`. Returns the expenses and who owes whom |
+| `status_manage_comments` | `action`: `list`, `post`, `edit`, `delete` on the event wall, with `notify` set to `none`, `everyone` or `members` |
+| `status_manage_media` | `action`: `list`, `add_photo` (base64 or an https image URL), `delete_photo`, `add_attachment`, `delete_attachment` |
+| `status_contact_support` | Send a bug report, question or feedback to Status Social support. Works signed in or signed out |
 
-## How an invite goes live
+The earlier names `create_event`, `get_event` and `update_event` still work as aliases. The live list is always what `tools/list` returns.
 
-1. The agent calls `status_create_event`. The invite is a draft.
-2. The user opens the private `claimUrl` and signs in with a phone number. That makes them the host.
-3. Guests can now open `inviteUrl` and RSVP.
+## Notifications and confirmation
 
-The `editKey` is a credential for that one event and works for 7 days. Drafts that are never claimed expire after 7 days.
+Several actions act on other people straight away. Inviting guests, locking a date, adding an expense, posting a comment with `notify`, and uploading a photo send the same SMS, push and in-app notifications as the app does. Account deletion is never permitted through OAuth.
 
-## For agents: confirm before you write
-
-Creating and editing an invite are writes, and guests see an edit straight away. Tell the user what you will send and wait for them to agree before calling `status_create_event` or `status_update_event`. Do not invent a date, time or place. Do not show or share the `editKey`.
-
-The tools do not invite or message guests, run date polls, split costs, share photos, take payments, or cancel or delete events. The host does those on the event page.
+Tell the user what you will send and wait for them to agree before any call that writes or notifies. Do not invent a date, time or place, or a phone number to invite.
 
 ## Example prompts
 
-- "Make an invite link for my birthday dinner on Saturday at 7pm."
-- "Who has replied to my invite so far?"
-- "Move my dinner invite to 8pm."
+- "Create an event for Sam's 30th at The Albion, Bristol on Saturday 13 March at 7:30pm and invite +447700900123."
+- "Set up a weekend trip to Lisbon with a date poll for the first two weekends of June and add our flight and hotel to the itinerary."
+- "Add a £84 dinner bill paid by me, split across everyone, and tell me who owes what."
 
 ## Files
 
@@ -80,7 +90,7 @@ The tools do not invite or message guests, run date polls, split costs, share ph
 | [`server.json`](./server.json)                                                 | Official MCP Registry entry        |
 | [`.claude-plugin/`](./.claude-plugin/), [`.mcp.json`](./.mcp.json)             | Claude Code plugin and marketplace |
 | [`.cursor-plugin/`](./.cursor-plugin/), [`mcp.json`](./mcp.json)               | Cursor plugin                      |
-| [`skills/status-social-plans/SKILL.md`](./skills/status-social-plans/SKILL.md) | Create, check and edit an invite   |
+| [`skills/status-social-plans/SKILL.md`](./skills/status-social-plans/SKILL.md) | Create and manage events           |
 | [`assets/`](./assets/)                                                         | Logo                               |
 
 ## Links
@@ -88,6 +98,7 @@ The tools do not invite or message guests, run date polls, split costs, share ph
 - Agent docs: https://status-social.com/for-agents
 - `llms.txt`: https://status-social.com/llms.txt
 - OpenAPI: https://status-social.com/openapi.json
+- `skill.md`: https://status-social.com/skill.md
 - Privacy: https://status-social.com/privacy-policy
 - Terms: https://status-social.com/terms-of-use
 - Support: [open an issue](../../issues) or info@status-social.com

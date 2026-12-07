@@ -11,7 +11,7 @@
     {
       "name": "status-social",
       "source": "./",
-      "description": "Turn a plan into a shareable event invite link from chat, check who is coming, and edit the details.",
+      "description": "Create and manage events from chat: invite guests, track RSVPs, run date polls, plan trips, split expenses and share photos.",
       "homepage": "https://status-social.com/for-agents",
       "category": "productivity"
     }

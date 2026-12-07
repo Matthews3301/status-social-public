@@ -1,12 +1,12 @@
 {
   "name": "status-social",
-  "version": "1.0.0",
-  "description": "Turn a plan into a shareable event invite link from chat, check who is coming, and edit the details. No account or API key.",
+  "version": "1.1.0",
+  "description": "Create and manage events from chat: invite guests, track RSVPs, run date polls, plan trips, split expenses and share photos. Sign in with your phone number.",
   "author": {
     "name": "Status Social",
     "url": "https://status-social.com"
   },
   "homepage": "https://status-social.com/for-agents",
   "license": "MIT",
-  "keywords": ["mcp", "events", "invites", "rsvp", "group plans"]
+  "keywords": ["mcp", "events", "invites", "rsvp", "date poll", "expenses", "group plans"]
 }

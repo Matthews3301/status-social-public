@@ -2,9 +2,13 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.status-social/status-social",
   "title": "Status Social",
-  "description": "Turn a plan into a shareable event invite link from chat, check RSVPs and edit details.",
-  "version": "1.0.1",
+  "description": "Create and manage events, invites, RSVPs, date polls, itineraries, shared costs and photos.",
+  "version": "2.0.0",
   "websiteUrl": "https://status-social.com/for-agents",
+  "repository": {
+    "url": "https://github.com/Matthews3301/status-social-public",
+    "source": "github"
+  },
   "remotes": [
     {
       "type": "streamable-http",
