@@ -1,41 +1,54 @@
 ---
 name: status-social-plans
 description: >-
-  Create a shareable event invite with Status Social, check who has replied,
-  and edit its details. Use when the user is planning a get-together with other
-  people and wants a link to send round. Confirm with the user before creating
-  or editing an invite.
+  Create and manage Status Social events: invite guests by link or phone, track
+  RSVPs, run date polls, build trip itineraries, split shared expenses, post
+  comments and upload photos. Use when the user is organising or attending a
+  get-together, dinner, party, birthday, trip or society social and wants a
+  link to send round. Confirm with the user before any call that writes or
+  notifies guests.
 ---
 
 # Status Social plans
 
-Status Social makes an invite page for a dinner, birthday, night out, trip or society social. Guests RSVP from a link in their browser, with no app or sign-up. The MCP server is `https://status-social.com/mcp`: no account or API key.
+Status Social plans a social event in one shareable link: a dinner, birthday, night out, trip or society social. Guests RSVP from the link in their browser, with no app download. The MCP server is `https://status-social.com/mcp`. The user signs in once with their phone number (OAuth 2.1 with PKCE), and the client handles the token. There is no API key.
 
-## Before you create or edit
+Not for solo calendar reminders, one-to-one work meetings, or selling tickets to public concerts.
 
-Creating an invite and editing one are writes. Guests see an edit straight away. Before either call, tell the user what you will send (title, and any date, time, place, details or theme) and wait for them to agree. Do not invent a date, time or place: leave out what the user has not said.
+## Before you write
 
-## Create
+Creating, editing and managing an event are writes, and some send SMS, push or in-app notifications to guests straight away: inviting guests, locking a date, adding an expense, posting a comment with `notify`, uploading a photo. Before any such call, tell the user what you will send and wait for them to agree. Do not invent a date, time, place or phone number: leave out what the user has not said.
 
-`status_create_event` with a `title`, plus any `date`, `time`, `timeZone`, `location`, `details`, `theme` or `hostName` the user gave. Only `title` is required.
+## Find and read
 
-The result has:
+- `status_list_events`: the events the user hosts or has joined, with `eventId`, date, place, whether they are host, and RSVP and guest counts. Read-only.
+- `status_get_event` with `eventId`: guests and RSVPs, date poll options and votes, itinerary (`planItems`), expenses and net settlements, recent comments, photos and files, and the guest `inviteUrl`. Read-only.
 
-- `claimUrl`: private to the user. Opening it and signing in with a phone number makes them the host. Until then the invite is a draft and guests cannot join.
-- `inviteUrl`: the link for guests. It works once the invite is claimed.
-- `eventUrl`: where the host manages the event.
-- `eventId` and `editKey`: for the two calls below. The `editKey` is a credential for this one event and works for 7 days.
+## Create and edit
 
-Give the user `claimUrl` and `inviteUrl`, and say that guests can join only after they open the claim link and sign in. Keep `eventId` and `editKey` for later calls in this conversation. Do not show the `editKey` or post it anywhere. Drafts that are never claimed expire after 7 days.
+`status_create_event` with a `title`, plus any of `date`, `endDate`, `time` (24-hour `HH:mm`), `timeZone` (IANA, default `Europe/London`), `location`, `details`, `info`, `theme`, `allowPlusOnes`, `privateInvites`, or `dateOptions` to start with a date poll. Only `title` is required. `invites` takes phone numbers and sends invites, so only pass it when the user asked.
 
-## Check replies
+The result has the `eventId`, the guest `inviteUrl` (ready to share), the `eventUrl` and the full event state. Give the user the `inviteUrl`.
 
-`status_get_event` with the `eventId` and `editKey`. Report each guest's reply: coming (`confirmed`), `maybe`, not coming (`pass`) or not yet replied (`pending`), and whether the user has claimed the invite. Read-only.
+`status_update_event` with the `eventId` and only the fields to change. `delete: true` soft-deletes the event, so ask first. The invite link stays the same.
 
-## Edit
+## Manage an event
 
-After the user agrees to the change, `status_update_event` with the `eventId`, `editKey` and only the fields to change: `title`, `details`, `location`, `date`, `time`, `timeZone` or `theme`. The invite link stays the same.
+Each of these takes an `eventId` and an `action`:
+
+- `status_manage_guests`: `invite` (by phone), `invite_contact`, `list_contacts`, `join` (with an invite link or token), `rsvp` (`confirmed`, `maybe` or `pass`, and `plusOne`), `remove`, `leave`.
+- `status_manage_dates`: `add_option`, `remove_option`, `vote`, `unvote`, `choose` (the host locks the date and guests are told), `unchoose`.
+- `status_manage_plan`: `list`, `add`, `update`, `archive` an itinerary item (place, activity, stay, travel, food or other).
+- `status_manage_expenses`: `add`, `remove`, `mark_paid`, `revert_paid`. Amounts are in GBP. It returns who owes whom.
+- `status_manage_comments`: `list`, `post`, `edit`, `delete`. `notify` is `none`, `everyone` or `members`.
+- `status_manage_media`: `list`, `add_photo`, `delete_photo`, `add_attachment` (host only), `delete_attachment`.
+
+Report RSVPs in plain words: coming (`confirmed`), `maybe`, not coming (`pass`) or not yet replied (`pending`).
+
+## Support
+
+`status_contact_support` sends a bug report, question or feedback to Status Social support. It works signed in or signed out.
 
 ## Limits
 
-These tools do not invite or message guests, run date polls, split costs, share photos, take payments, or cancel or delete events. The host does those on the event page after claiming it. Status Social is not a calendar or a ticketing platform. Without the `editKey` from this conversation, you cannot read or edit an invite: send the user to the event page instead.
+Status Social is not a calendar or a ticketing platform. Account deletion is never allowed through OAuth. Errors come back as `{ "ok": false, "error", "code", "retryable" }`; `error` says what to change. If a call returns an authentication error, ask the user to reconnect Status Social and sign in again.
