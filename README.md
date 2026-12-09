@@ -35,7 +35,7 @@ claude mcp add --transport http status-social https://status-social.com/mcp
 
 ### ChatGPT
 
-Add a custom MCP connector with the URL `https://status-social.com/mcp` and sign in with your phone number.
+Add the [Status Social plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b1541aa54f881918023fd71652fd73f), or add a custom MCP connector with the URL `https://status-social.com/mcp` and sign in with your phone number.
 
 ### Cursor
 
@@ -53,13 +53,14 @@ Any MCP client that speaks Streamable HTTP and OAuth 2.1 with PKCE can use the U
 
 ## Tools
 
-Eleven tools. All but `status_contact_support` need the signed-in user. Tools whose `action` argument is listed take one of those values.
+Twelve tools. All but `status_contact_support` need the signed-in user. Tools whose `action` argument is listed take one of those values.
 
 | Tool | Does |
 | --- | --- |
 | `status_list_events` | List the active events the user hosts or has joined, with their RSVP and guest counts. Read-only |
 | `status_get_event` | Read one event: guests and RSVPs, date poll, itinerary, expenses and settlements, recent comments, photos and files. Needs `eventId`. Read-only |
 | `status_create_event` | Create a live event owned by the user. Only `title` is required. Takes a fixed `date` (and `endDate`), or `dateOptions` for a date poll, plus `location`, `details`, `info`, `theme`, `allowPlusOnes`, `privateInvites` and phone `invites`. Returns `eventId`, a guest `inviteUrl` and an `eventUrl` |
+| `status_create_event_from_text` | Create a live event from a single natural-language `prompt` (up to 2000 characters), e.g. "A weekend away to London next month, invite Sam and +447700900123, add £240 Airbnb expense, make a plan". Extracts the title, details, place, fixed date, multi-day range or date poll, shared expenses, itinerary items and a custom AI theme. Matches named invitees against saved contacts, sends phone invites for explicit numbers and lists unmatched names in `pendingInvites`. Optional `presetId` (`dinner`, `celebration`, `weekend`, `trip`, `other`) and IANA `timeZone` |
 | `status_update_event` | As host, change the title, details, place, date, time, theme (or a generated custom theme), plus-ones and private invites, or soft-delete the event with `delete: true` |
 | `status_manage_guests` | `action`: `invite` (by phone), `invite_contact`, `list_contacts`, `join`, `rsvp` (`confirmed`, `maybe` or `pass`), `remove`, `leave` |
 | `status_manage_dates` | `action`: `add_option`, `remove_option`, `vote`, `unvote`, `choose` (host locks the date), `unchoose` |
@@ -92,11 +93,14 @@ Tell the user what you will send and wait for them to agree before any call that
 | [`.cursor-plugin/`](./.cursor-plugin/), [`mcp.json`](./mcp.json)               | Cursor plugin                      |
 | [`skills/status-social-plans/SKILL.md`](./skills/status-social-plans/SKILL.md) | Create and manage events           |
 | [`assets/`](./assets/)                                                         | Logo                               |
+| [`llms-install.md`](./llms-install.md)                                         | Install guide for AI agents        |
 
 ## Links
 
 - Agent docs: https://status-social.com/for-agents
 - `llms.txt`: https://status-social.com/llms.txt
+- ChatGPT plugin: https://chatgpt.com/plugins/plugin_asdk_app_6b1541aa54f881918023fd71652fd73f
+- Install guide for AI agents: [`llms-install.md`](./llms-install.md)
 - OpenAPI: https://status-social.com/openapi.json
 - `skill.md`: https://status-social.com/skill.md
 - Privacy: https://status-social.com/privacy-policy
