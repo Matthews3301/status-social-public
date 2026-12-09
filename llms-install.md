@@ -64,7 +64,7 @@ Add the [Status Social plugin](https://chatgpt.com/plugins/plugin_asdk_app_6b154
 
 ### Claude
 
-Add `https://status-social.com/mcp` as a custom connector (Settings -> Connectors -> Add custom connector).
+Add `https://status-social.com/mcp` as a custom connector (Customize -> Connectors -> Add custom connector).
 
 ### Anything else
 
