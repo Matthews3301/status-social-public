@@ -16,7 +16,7 @@ The same tools are available as JSON POST requests to `https://status-social.com
 
 ### Claude
 
-Add Status Social from the [Claude Directory](https://claude.ai/plugins/id/plugin_01FvmY1nSQiYonULyjxWhLm3), or add a custom connector with the URL `https://status-social.com/mcp` and sign in with your phone number.
+Add Status Social from the [Claude Directory](https://claude.ai/directory/status-social), or add a custom connector with the URL `https://status-social.com/mcp` and sign in with your phone number.
 
 ### Claude Code
 
@@ -100,6 +100,7 @@ Tell the user what you will send and wait for them to agree before any call that
 - Agent docs: https://status-social.com/for-agents
 - `llms.txt`: https://status-social.com/llms.txt
 - ChatGPT plugin: https://chatgpt.com/plugins/plugin_asdk_app_6b1541aa54f881918023fd71652fd73f
+- Claude Directory: https://claude.ai/directory/status-social
 - Install guide for AI agents: [`llms-install.md`](./llms-install.md)
 - OpenAPI: https://status-social.com/openapi.json
 - `skill.md`: https://status-social.com/skill.md
