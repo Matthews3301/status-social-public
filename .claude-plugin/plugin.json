@@ -1,12 +1,22 @@
 {
   "name": "status-social",
-  "version": "1.1.0",
-  "description": "Create and manage events from chat: invite guests, track RSVPs, run date polls, plan trips, split expenses and share photos. Sign in with your phone number.",
+  "version": "1.2.0",
+  "description": "Make plans with friends from chat: free online invites, RSVPs, date polls, group trip itineraries, split costs and shared photos. Sign in with your phone number.",
   "author": {
     "name": "Status Social",
     "url": "https://status-social.com"
   },
   "homepage": "https://status-social.com/for-agents",
   "license": "MIT",
-  "keywords": ["mcp", "events", "invites", "rsvp", "date poll", "expenses", "group plans"]
+  "keywords": [
+    "mcp",
+    "invites",
+    "invitations",
+    "rsvp",
+    "date poll",
+    "group trip",
+    "itinerary",
+    "split costs",
+    "plans with friends"
+  ]
 }
