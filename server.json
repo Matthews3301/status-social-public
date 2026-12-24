@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.status-social/status-social",
   "title": "Status Social",
-  "description": "Create and manage events, invites, RSVPs, date polls, itineraries, shared costs and photos.",
-  "version": "2.0.1",
+  "description": "Make plans with friends: free invites, RSVPs, date polls, group trip itineraries and split costs.",
+  "version": "2.0.2",
   "websiteUrl": "https://status-social.com/for-agents",
   "icons": [
     {
