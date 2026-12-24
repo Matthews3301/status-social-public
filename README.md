@@ -8,7 +8,7 @@ This repository holds the **client files** for connecting an agent to Status Soc
 
 `https://status-social.com/mcp`: Streamable HTTP, protocol 2026-07-28 or the 2025 revisions. Registry name: `com.status-social/status-social` ([`server.json`](./server.json)).
 
-**Auth: OAuth 2.1 with PKCE.** There is no API key. The user signs in once with their phone number, and the client gets a scoped access token (scope `events`). Clients find the sign-in flow through [`/.well-known/oauth-protected-resource`](https://status-social.com/.well-known/oauth-protected-resource), [`/.well-known/oauth-authorization-server`](https://status-social.com/.well-known/oauth-authorization-server) and Dynamic Client Registration at `/oauth/register`. Claude, ChatGPT and Cursor connect with no extra setup. `tools/list` works without signing in. `status_create_event` and `status_create_event_from_text` also work signed out: the plan is live at once, and the result adds a private `claimUrl` (opening it and signing in makes the user the host) and an `editKey` for later changes to that plan. Every other tool needs the token, apart from `status_contact_support`. `status_contact_support` also works signed out.
+**Auth: OAuth 2.1 with PKCE.** There is no API key. The user signs in once with their phone number, and the client gets a scoped access token (scope `events`). Clients find the sign-in flow through [`/.well-known/oauth-protected-resource`](https://status-social.com/.well-known/oauth-protected-resource), [`/.well-known/oauth-authorization-server`](https://status-social.com/.well-known/oauth-authorization-server) and Dynamic Client Registration at `/oauth/register`. Claude, ChatGPT and Cursor connect with no extra setup. `tools/list` works without signing in. `status_create_event` and `status_create_event_from_text` also work signed out: the plan is live at once, and the result adds a private `claimUrl` (opening it and signing in makes the user the host) and an `editKey` for later changes to that plan. Every other tool except `status_contact_support` needs the token.
 
 The same tools are available as JSON POST requests to `https://status-social.com/api/agent/{tool}` with the same Bearer token ([OpenAPI](https://status-social.com/openapi.json)).
 
@@ -106,7 +106,7 @@ Tell the user what you will send and wait for them to agree before any call that
 - `skill.md`: https://status-social.com/skill.md
 - Privacy: https://status-social.com/privacy-policy
 - Terms: https://status-social.com/terms-of-use
-- Support: [open an issue](../../issues) or info@status-social.com
+- Support: [open an issue](https://github.com/Matthews3301/status-social-public/issues) or info@status-social.com
 
 ## Licence
 

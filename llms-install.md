@@ -11,7 +11,7 @@ Status Social is a **remote** MCP server. There is nothing to download or run lo
 1. Add `https://status-social.com/mcp` to the MCP client as a remote Streamable HTTP server, using one of the configs below.
 2. Start the connection. The client registers itself (Dynamic Client Registration at `https://status-social.com/oauth/register`) and opens the Status Social sign-in page.
 3. The user signs in with their phone number and approves access.
-4. Check the connection by listing tools. `tools/list` works without signing in. `status_create_event` and `status_create_event_from_text` also work signed out and return a private `claimUrl` and an `editKey`. Every other tool needs the token, apart from `status_contact_support`. `status_contact_support` also works signed out.
+4. Check the connection by listing tools. `tools/list` works without signing in. `status_create_event` and `status_create_event_from_text` also work signed out and return a private `claimUrl` and an `editKey`. Every other tool except `status_contact_support` needs the token.
 
 Discovery metadata:
 

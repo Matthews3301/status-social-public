@@ -12,7 +12,7 @@ description: >-
 
 # Status Social plans
 
-Status Social helps a group make plans with friends in one shareable link: a dinner, birthday party, weekend away, group trip or society social. Guests RSVP from the link in their browser on iPhone or Android, with no app to download. In the API and tools, each plan or invite is an "event". The MCP server is `https://status-social.com/mcp`. The user signs in once with their phone number (OAuth 2.1 with PKCE), and the client handles the token. There is no API key. `status_create_event` and `status_create_event_from_text` also work before sign-in: the plan is live at once, and the result adds a private `claimUrl` for the host and an `editKey` for later changes. Give the user the `claimUrl` first, and keep the `editKey` private.
+Status Social helps you make plans with friends in one shareable link: a dinner, birthday party, weekend away, group trip or society social. Guests RSVP from the link in their browser on iPhone or Android, with no app to download. In the API and tools, each plan or invite is an "event". The MCP server is `https://status-social.com/mcp`. The user signs in once with their phone number (OAuth 2.1 with PKCE), and the client handles the token. There is no API key. `status_create_event` and `status_create_event_from_text` also work before sign-in: the plan is live at once, and the result adds a private `claimUrl` for the host and an `editKey` for later changes. Share the `claimUrl` with the user so they can claim the plan, and keep the `editKey` private and handy if they want follow-up edits before signing in.
 
 Not for solo calendar reminders, one-to-one work meetings, or selling tickets to public concerts.
 
